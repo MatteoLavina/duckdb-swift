@@ -99,6 +99,13 @@ final class TypeConversionTests: XCTestCase {
     try extractTest(testColumnName: "varchar", expected: expected) { $0.cast(to: String.self) }
   }
   
+  func test_extract_varchar_keeps_leading_bom() throws {
+    let connection = try Database(store: .inMemory).connect()
+    let result = try connection.query("SELECT chr(65279) || 'x'")
+    let value = try XCTUnwrap(result[0].cast(to: String.self)[0])
+    XCTAssertEqual(value.unicodeScalars.map(\.value), [0xFEFF, 0x78])
+  }
+  
   func test_extract_from_uuid() throws {
     let expected = [
       UUID(uuidString: "00000000-0000-0000-0000-000000000000"),

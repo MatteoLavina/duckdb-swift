@@ -71,7 +71,7 @@ extension duckdb_string {
         strPtr = strPtrPtr.load(as: UnsafeRawPointer.self)
       }
       let stringData = Data(bytes: strPtr, count: Int(contentsSize))
-      return String(data: stringData, encoding:.utf8)!
+      return String(decoding: stringData, as: UTF8.self)
     }
   }
 }
