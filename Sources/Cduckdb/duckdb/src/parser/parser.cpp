@@ -31,7 +31,13 @@ CompiledGrammar &Parser::GetGrammar() {
 		if (options.compiled_grammar) {
 			compiled_grammar = options.compiled_grammar;
 		} else {
+#ifdef PEG_PARSER_SOURCE_FILE
 			compiled_grammar = CompiledGrammar::Create();
+#else
+			// Costly to compile and immutable afterwards: one copy, never destroyed, so exit-time parses stay valid.
+			static const auto *const base_grammar = new shared_ptr<CompiledGrammar>(CompiledGrammar::Create());
+			compiled_grammar = *base_grammar;
+#endif
 		}
 	}
 	return *compiled_grammar;
